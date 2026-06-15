@@ -1,0 +1,1271 @@
+<!--
+╔══════════════════════════════════════════════════════════════╗
+║  PsychoTrace — Análise Psicológica por Handwriting          ║
+║  Arquivo único HTML auto-contido                            ║
+║  Abra diretamente no navegador (sem servidor necessário)    ║
+╚══════════════════════════════════════════════════════════════╝
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PsychoTrace — Diagnóstico Profundo de Traços</title>
+  <link rel="stylesheet" href="style.css" />
+<style>/* ── RESET & BASE ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0a0a0f;
+  --surface:  #12121a;
+  --border:   #1e1e2e;
+  --accent:   #7c6af7;
+  --accent2:  #a78bfa;
+  --text:     #e8e8f0;
+  --muted:    #6e6e8a;
+  --success:  #34d399;
+  --warn:     #f59e0b;
+  --danger:   #f87171;
+  --radius:   12px;
+  --font:     'Inter', system-ui, sans-serif;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── SCREENS ──────────────────────────────────────── */
+.screen { display: none; width: 100%; max-width: 680px; padding: 24px; }
+.screen.active { display: block; }
+
+/* ── HERO ─────────────────────────────────────────── */
+.hero { text-align: center; padding: 48px 24px; }
+
+.hero-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent2);
+  border: 1px solid #2a2a40;
+  padding: 6px 14px;
+  border-radius: 99px;
+  margin-bottom: 28px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 20px;
+  letter-spacing: -0.03em;
+}
+
+.hero h1 .accent {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 480px;
+  margin: 0 auto 36px;
+  line-height: 1.7;
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+.stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.stat-n { font-size: 1.8rem; font-weight: 700; color: var(--text); }
+.stat-l { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+.hero-note { font-size: 0.78rem; color: var(--muted); margin-top: 16px; }
+
+/* ── BUTTONS ──────────────────────────────────────── */
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #9d4edd);
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 99px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 14px 28px;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+/* ── TEST SCREEN ──────────────────────────────────── */
+.test-wrapper { padding: 20px 0; }
+
+.test-header { margin-bottom: 36px; }
+
+.progress-bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 99px;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  width: 0%;
+}
+.progress-text { font-size: 0.78rem; color: var(--muted); text-align: right; }
+
+.q-category {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: 18px;
+}
+
+.q-text {
+  font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+  line-height: 1.65;
+  font-weight: 500;
+  margin-bottom: 32px;
+  color: var(--text);
+}
+
+.q-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 40px; }
+
+.q-option {
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--surface);
+}
+.q-option:hover { border-color: var(--accent); color: var(--text); }
+.q-option.selected {
+  border-color: var(--accent);
+  background: rgba(124,106,247,0.1);
+  color: var(--text);
+}
+
+.test-nav { display: flex; justify-content: space-between; align-items: center; }
+
+/* ── RESULT SCREEN ────────────────────────────────── */
+.result-wrapper { padding: 20px 0 60px; }
+
+.result-header { text-align: center; margin-bottom: 40px; }
+.result-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--success);
+  border: 1px solid rgba(52,211,153,0.3);
+  padding: 6px 14px;
+  border-radius: 99px;
+  margin-bottom: 20px;
+}
+.result-header h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 700; margin-bottom: 14px; letter-spacing: -0.02em; }
+.result-header p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; max-width: 520px; margin: 0 auto; }
+
+/* ── RADAR CHART ──────────────────────────────────── */
+.radar-container { display: flex; justify-content: center; margin: 32px 0; }
+
+/* ── DIMENSIONS GRID ──────────────────────────────── */
+.dimensions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+@media (max-width: 500px) { .dimensions-grid { grid-template-columns: 1fr; } }
+
+.dimension-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.dim-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.dim-name { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.dim-score { font-size: 1.3rem; font-weight: 700; }
+.dim-label { font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.dim-bar { height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.dim-bar-fill { height: 100%; border-radius: 99px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+
+/* ── INSIGHTS BLOCK ───────────────────────────────── */
+.insights-block,
+.blindspots-block,
+.patterns-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.block-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: 18px;
+}
+.insight-item, .blindspot-item, .pattern-item {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 16px;
+  align-items: flex-start;
+}
+.insight-item:last-child, .blindspot-item:last-child, .pattern-item:last-child { margin-bottom: 0; }
+.insight-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+.insight-text, .blindspot-text, .pattern-text { font-size: 0.9rem; line-height: 1.65; color: var(--muted); }
+.insight-text strong, .blindspot-text strong, .pattern-text strong { color: var(--text); }
+
+/* ── RESULT ACTIONS ───────────────────────────────── */
+.result-actions { display: flex; gap: 12px; justify-content: center; margin-top: 40px; flex-wrap: wrap; }
+
+/* ── PRINT ────────────────────────────────────────── */
+@media print {
+  body { background: white; color: black; }
+  .result-actions { display: none; }
+  .screen-test { display: none; }
+}
+
+/* ── ANIMATIONS ───────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.screen.active { animation: fadeUp 0.4s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- TELA INICIAL -->
+<div id="screen-home" class="screen active">
+  <div class="hero">
+    <div class="hero-label">Diagnóstico Psicológico</div>
+    <h1>Você não é um tipo.<br>Você é um <span class="accent">padrão.</span></h1>
+    <p class="hero-sub">40 perguntas comportamentais. Sem respostas certas. O algoritmo identifica seus traços reais — não os que você quer ter.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-n">8</span><span class="stat-l">dimensões analisadas</span></div>
+      <div class="stat"><span class="stat-n">~12</span><span class="stat-l">minutos</span></div>
+      <div class="stat"><span class="stat-n">100%</span><span class="stat-l">gratuito</span></div>
+    </div>
+    <button class="btn-primary" onclick="startTest()">Começar diagnóstico</button>
+    <p class="hero-note">Suas respostas ficam no seu dispositivo. Nada é enviado.</p>
+  </div>
+</div>
+
+<!-- TELA DO TESTE -->
+<div id="screen-test" class="screen">
+  <div class="test-wrapper">
+    <div class="test-header">
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <div class="progress-text"><span id="q-current">1</span> / <span id="q-total">40</span></div>
+    </div>
+    <div class="test-body">
+      <div id="q-category" class="q-category"></div>
+      <div id="q-text" class="q-text"></div>
+      <div id="q-options" class="q-options"></div>
+    </div>
+    <div class="test-nav">
+      <button class="btn-ghost" id="btn-prev" onclick="prevQuestion()">← Anterior</button>
+      <button class="btn-primary" id="btn-next" onclick="nextQuestion()">Próxima →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA DE RESULTADO -->
+<div id="screen-result" class="screen">
+  <div class="result-wrapper">
+    <div class="result-header">
+      <div class="result-badge">Diagnóstico Completo</div>
+      <h2 id="result-title"></h2>
+      <p id="result-summary"></p>
+    </div>
+
+    <div class="radar-container">
+      <canvas id="radar-chart" width="320" height="320"></canvas>
+    </div>
+
+    <div id="result-dimensions" class="dimensions-grid"></div>
+
+    <div id="result-insights" class="insights-block"></div>
+
+    <div id="result-blindspots" class="blindspots-block"></div>
+
+    <div id="result-patterns" class="patterns-block"></div>
+
+    <div class="result-actions">
+      <button class="btn-primary" onclick="window.print()">Salvar como PDF</button>
+      <button class="btn-ghost" onclick="restartTest()">Refazer diagnóstico</button>
+    </div>
+  </div>
+</div>
+
+<script>// ── BANCO DE PERGUNTAS ─────────────────────────────────────────────
+// 40 perguntas comportamentais distribuídas em 8 dimensões
+// Cada pergunta tem valor 1-4 → dimensão mapeada e direção (+ ou -)
+
+const DIMENSIONS = {
+  abertura:       { label: "Abertura",         color: "#7c6af7", icon: "🔮" },
+  profundidade:   { label: "Profundidade",      color: "#06b6d4", icon: "🧠" },
+  autonomia:      { label: "Autonomia",         color: "#a78bfa", icon: "⚡" },
+  intensidade:    { label: "Intensidade",       color: "#f59e0b", icon: "🔥" },
+  sistematizacao: { label: "Sistematização",    color: "#34d399", icon: "🏗️" },
+  expressao:      { label: "Expressão",         color: "#f472b6", icon: "🎨" },
+  resiliencia:    { label: "Resiliência",       color: "#fb923c", icon: "🛡️" },
+  visao:          { label: "Visão de Futuro",   color: "#60a5fa", icon: "🌌" },
+};
+
+const QUESTIONS = [
+  // ── ABERTURA ──────────────────────────────────────────────────
+  {
+    id: 1,
+    category: "Como você processa o mundo",
+    text: "Você está esperando em um lugar desconhecido. Sua mente naturalmente:",
+    dimension: "abertura",
+    options: [
+      { text: "Fica no celular ou observa sem pensar muito", value: 1 },
+      { text: "Nota detalhes do ambiente — cheiros, vozes, texturas", value: 2 },
+      { text: "Começa a imaginar as histórias das pessoas ao redor", value: 3 },
+      { text: "Entra em um fluxo de pensamentos que se conectam em algo maior", value: 4 },
+    ]
+  },
+  {
+    id: 2,
+    category: "Como você processa o mundo",
+    text: "Quando você lê algo novo, o que acontece primeiro?",
+    dimension: "abertura",
+    options: [
+      { text: "Absorvo as informações como vieram", value: 1 },
+      { text: "Comparo com o que já sei", value: 2 },
+      { text: "Questiono e procuro inconsistências", value: 3 },
+      { text: "Imediatamente vejo conexões com coisas completamente diferentes", value: 4 },
+    ]
+  },
+  {
+    id: 3,
+    category: "Como você processa o mundo",
+    text: "Uma conversa te deixa satisfeito quando:",
+    dimension: "abertura",
+    options: [
+      { text: "Foi agradável e o clima ficou bom", value: 1 },
+      { text: "Aprendi algo concreto e útil", value: 2 },
+      { text: "Exploramos um tema fundo de verdade", value: 3 },
+      { text: "Saí com uma perspectiva que nunca tinha considerado", value: 4 },
+    ]
+  },
+  {
+    id: 4,
+    category: "Como você processa o mundo",
+    text: "Quando você ouve uma música nova que considera boa:",
+    dimension: "abertura",
+    options: [
+      { text: "Curto e coloco na playlist", value: 1 },
+      { text: "Ouço várias vezes antes de decidir se gosto", value: 2 },
+      { text: "Analiso a estrutura — como foi construída", value: 3 },
+      { text: "Sinto que ela me diz algo sobre o mundo ou sobre mim", value: 4 },
+    ]
+  },
+  {
+    id: 5,
+    category: "Como você processa o mundo",
+    text: "Diante de um problema sem solução óbvia, você:",
+    dimension: "abertura",
+    options: [
+      { text: "Busco alguém que já resolveu isso antes", value: 1 },
+      { text: "Divido em partes e ataco sistematicamente", value: 2 },
+      { text: "Espero — a solução aparece quando paro de forçar", value: 3 },
+      { text: "Meu cérebro gera conexões inesperadas que às vezes resolvem", value: 4 },
+    ]
+  },
+
+  // ── PROFUNDIDADE ──────────────────────────────────────────────
+  {
+    id: 6,
+    category: "Como você aprende",
+    text: "Quando você decide aprender algo novo, normalmente:",
+    dimension: "profundidade",
+    options: [
+      { text: "Aprendo o suficiente para usar e paro", value: 1 },
+      { text: "Sigo um curso ou tutorial estruturado até o fim", value: 2 },
+      { text: "Vou fundo até entender o mecanismo interno", value: 3 },
+      { text: "Preciso entender o porquê de tudo antes de conseguir aplicar", value: 4 },
+    ]
+  },
+  {
+    id: 7,
+    category: "Como você aprende",
+    text: "Uma explicação te satisfaz quando:",
+    dimension: "profundidade",
+    options: [
+      { text: "É clara e direta ao ponto", value: 1 },
+      { text: "Tem exemplos práticos que consigo aplicar", value: 2 },
+      { text: "Explica o mecanismo, não só o resultado", value: 3 },
+      { text: "Conecta o conceito a um princípio mais fundamental", value: 4 },
+    ]
+  },
+  {
+    id: 8,
+    category: "Como você aprende",
+    text: "Quando lê um livro bom, você:",
+    dimension: "profundidade",
+    options: [
+      { text: "Termino o livro e passo para o próximo", value: 1 },
+      { text: "Anoto os pontos principais", value: 2 },
+      { text: "Volto em trechos específicos várias vezes", value: 3 },
+      { text: "O livro muda a forma como vejo algo permanentemente", value: 4 },
+    ]
+  },
+  {
+    id: 9,
+    category: "Como você aprende",
+    text: "Com que frequência você volta a algo que já aprendeu para revisitar com nova perspectiva?",
+    dimension: "profundidade",
+    options: [
+      { text: "Raramente — prefiro coisas novas", value: 1 },
+      { text: "Às vezes, quando necessário", value: 2 },
+      { text: "Com frequência — novas experiências mudam o que vejo no antigo", value: 3 },
+      { text: "Continuamente — o mesmo material tem profundidade infinita", value: 4 },
+    ]
+  },
+  {
+    id: 10,
+    category: "Como você aprende",
+    text: "Quando alguém te dá uma resposta rápida para algo complexo:",
+    dimension: "profundidade",
+    options: [
+      { text: "Aceito — se funciona, funciona", value: 1 },
+      { text: "Agradeço mas verifico depois", value: 2 },
+      { text: "Sinto que algo ficou sem explicar", value: 3 },
+      { text: "Não consigo descansar até entender o porquê completo", value: 4 },
+    ]
+  },
+
+  // ── AUTONOMIA ─────────────────────────────────────────────────
+  {
+    id: 11,
+    category: "Como você funciona",
+    text: "Em relação a regras e estruturas externas:",
+    dimension: "autonomia",
+    options: [
+      { text: "Me sinto mais confortável com elas — dão direção", value: 1 },
+      { text: "As sigo mas ajusto quando necessário", value: 2 },
+      { text: "Prefiro criar minhas próprias mas respeito as externas", value: 3 },
+      { text: "Meu sistema interno sempre supera qualquer sistema externo", value: 4 },
+    ]
+  },
+  {
+    id: 12,
+    category: "Como você funciona",
+    text: "Quando alguém te diz como fazer algo que você já sabe:",
+    dimension: "autonomia",
+    options: [
+      { text: "Agradeço e sigo a orientação", value: 1 },
+      { text: "Ouço, mas faço do meu jeito depois", value: 2 },
+      { text: "Internamente já estou desenvolvendo meu próprio método", value: 3 },
+      { text: "Sinto resistência imediata mesmo que o método deles seja bom", value: 4 },
+    ]
+  },
+  {
+    id: 13,
+    category: "Como você funciona",
+    text: "Sua motivação para aprender algo vem principalmente de:",
+    dimension: "autonomia",
+    options: [
+      { text: "Necessidade externa (escola, trabalho, outros)", value: 1 },
+      { text: "Mistura de interno e externo", value: 2 },
+      { text: "Curiosidade e interesse genuíno, quase sempre", value: 3 },
+      { text: "Algo interno que não consigo nem explicar direito", value: 4 },
+    ]
+  },
+  {
+    id: 14,
+    category: "Como você funciona",
+    text: "Se alguém cancelar seus planos de última hora:",
+    dimension: "autonomia",
+    options: [
+      { text: "Fico decepcionado e não sei bem o que fazer", value: 1 },
+      { text: "Me adapto, mas preferia que não tivesse acontecido", value: 2 },
+      { text: "Não me afeta muito — tenho sempre algo para fazer", value: 3 },
+      { text: "Às vezes fico aliviado — prefiro o tempo comigo mesmo", value: 4 },
+    ]
+  },
+  {
+    id: 15,
+    category: "Como você funciona",
+    text: "Em um projeto em grupo, você naturalmente:",
+    dimension: "autonomia",
+    options: [
+      { text: "Sigo a direção do grupo", value: 1 },
+      { text: "Contribuo com ideias mas me adapto ao coletivo", value: 2 },
+      { text: "Tenho visão própria e tento influenciar a direção", value: 3 },
+      { text: "Funciono melhor tendo uma parte completamente minha", value: 4 },
+    ]
+  },
+
+  // ── INTENSIDADE ───────────────────────────────────────────────
+  {
+    id: 16,
+    category: "Como você sente",
+    text: "Quando algo te interessa de verdade:",
+    dimension: "intensidade",
+    options: [
+      { text: "Fico satisfeito, curto com calma", value: 1 },
+      { text: "Me dedico bastante até dominar", value: 2 },
+      { text: "Perco a noção do tempo — horas passam como minutos", value: 3 },
+      { text: "Entra em uma espécie de foco que parece diferente do normal", value: 4 },
+    ]
+  },
+  {
+    id: 17,
+    category: "Como você sente",
+    text: "Sua energia ao longo do dia é mais:",
+    dimension: "intensidade",
+    options: [
+      { text: "Constante e previsível", value: 1 },
+      { text: "Com pequenas variações", value: 2 },
+      { text: "Com oscilações claras — dias de muito e dias de pouco", value: 3 },
+      { text: "Às vezes anormalmente alta, às vezes quase zero", value: 4 },
+    ]
+  },
+  {
+    id: 18,
+    category: "Como você sente",
+    text: "Quando você está criando algo (seja o que for):",
+    dimension: "intensidade",
+    options: [
+      { text: "Faço no meu ritmo normal", value: 1 },
+      { text: "Me concentro mais que o habitual", value: 2 },
+      { text: "Entro em um estado que é difícil de interromper", value: 3 },
+      { text: "O mundo externo literalmente some por um tempo", value: 4 },
+    ]
+  },
+  {
+    id: 19,
+    category: "Como você sente",
+    text: "Em relação a coisas que considera injustas ou erradas:",
+    dimension: "intensidade",
+    options: [
+      { text: "Me incomoda mas fico quieto", value: 1 },
+      { text: "Expresso minha opinião se perguntado", value: 2 },
+      { text: "Sinto necessidade de fazer algo a respeito", value: 3 },
+      { text: "Me afeta mais do que seria 'racional' — sinto fisicamente", value: 4 },
+    ]
+  },
+  {
+    id: 20,
+    category: "Como você sente",
+    text: "Quando você encontra algo que chama de 'genial' (música, ideia, arte):",
+    dimension: "intensidade",
+    options: [
+      { text: "Curto e compartilho", value: 1 },
+      { text: "Fico pensando nisso por algumas horas", value: 2 },
+      { text: "Fica na cabeça por dias e muda como vejo algo", value: 3 },
+      { text: "Sinto que muda uma camada de como processo o mundo", value: 4 },
+    ]
+  },
+
+  // ── SISTEMATIZAÇÃO ────────────────────────────────────────────
+  {
+    id: 21,
+    category: "Como você organiza",
+    text: "Quando você precisa aprender algo complexo, sua tendência é:",
+    dimension: "sistematizacao",
+    options: [
+      { text: "Mergulhar direto sem planejar muito", value: 1 },
+      { text: "Seguir um caminho que alguém já traçou", value: 2 },
+      { text: "Criar uma estrutura própria antes de começar", value: 3 },
+      { text: "Mapear o sistema inteiro antes de começar qualquer parte", value: 4 },
+    ]
+  },
+  {
+    id: 22,
+    category: "Como você organiza",
+    text: "Você naturalmente cria sistemas (rotinas, métodos, processos) para:",
+    dimension: "sistematizacao",
+    options: [
+      { text: "Raramente — prefiro ser espontâneo", value: 1 },
+      { text: "Coisas muito importantes", value: 2 },
+      { text: "Boa parte das áreas da minha vida", value: 3 },
+      { text: "Quase tudo — não consigo deixar ao acaso", value: 4 },
+    ]
+  },
+  {
+    id: 23,
+    category: "Como você organiza",
+    text: "Quando um sistema que você criou para de funcionar:",
+    dimension: "sistematizacao",
+    options: [
+      { text: "Paro de usar e improviso", value: 1 },
+      { text: "Tento ajustes simples", value: 2 },
+      { text: "Analiso o problema e redesenho a parte que falhou", value: 3 },
+      { text: "Quero entender por que falhou no nível fundamental", value: 4 },
+    ]
+  },
+  {
+    id: 24,
+    category: "Como você organiza",
+    text: "Quando você observa algo que funciona bem (uma empresa, uma rotina, um método):",
+    dimension: "sistematizacao",
+    options: [
+      { text: "Uso como está", value: 1 },
+      { text: "Adapto para minha situação", value: 2 },
+      { text: "Entendo os princípios por trás e aplico os princípios", value: 3 },
+      { text: "Quero mapear toda a estrutura antes de aplicar qualquer parte", value: 4 },
+    ]
+  },
+  {
+    id: 25,
+    category: "Como você organiza",
+    text: "Você tende a enxergar padrões onde os outros veem eventos isolados?",
+    dimension: "sistematizacao",
+    options: [
+      { text: "Raramente — cada situação é única", value: 1 },
+      { text: "Às vezes, em áreas que conheço bem", value: 2 },
+      { text: "Com frequência — quase tudo parece ter um padrão", value: 3 },
+      { text: "Constantemente — às vezes dificulta deixar algo ser simples", value: 4 },
+    ]
+  },
+
+  // ── EXPRESSÃO ─────────────────────────────────────────────────
+  {
+    id: 26,
+    category: "Como você expressa",
+    text: "Quando você tem uma ideia ou insight importante:",
+    dimension: "expressao",
+    options: [
+      { text: "Guardo para mim, raramente compartilho", value: 1 },
+      { text: "Falo para pessoas próximas se der oportunidade", value: 2 },
+      { text: "Sinto vontade genuína de traduzir para outras pessoas entenderem", value: 3 },
+      { text: "Preciso externalizar — escrita, vídeo, conversa — ou fico inquieto", value: 4 },
+    ]
+  },
+  {
+    id: 27,
+    category: "Como você expressa",
+    text: "Em relação a criar coisas (música, texto, vídeo, arte, código):",
+    dimension: "expressao",
+    options: [
+      { text: "Não é algo que faço ou quero fazer", value: 1 },
+      { text: "Faço como hobby sem muita intenção", value: 2 },
+      { text: "É algo que me define — preciso criar", value: 3 },
+      { text: "Não consigo deixar de criar — é como o cérebro processa o mundo", value: 4 },
+    ]
+  },
+  {
+    id: 28,
+    category: "Como você expressa",
+    text: "Quando você não consegue expressar algo que está sentindo ou pensando:",
+    dimension: "expressao",
+    options: [
+      { text: "Não me incomoda muito", value: 1 },
+      { text: "Fico um pouco frustrado mas deixo passar", value: 2 },
+      { text: "Fico procurando a forma certa até encontrar", value: 3 },
+      { text: "É uma das coisas mais frustrantes que existe para mim", value: 4 },
+    ]
+  },
+  {
+    id: 29,
+    category: "Como você expressa",
+    text: "Quando você expressa algo e a pessoa não entende:",
+    dimension: "expressao",
+    options: [
+      { text: "Deixo assim — cada um entende o que entende", value: 1 },
+      { text: "Explico de outra forma uma vez", value: 2 },
+      { text: "Fico procurando a metáfora ou analogia certa", value: 3 },
+      { text: "Sinto que o problema foi meu — não encontrei a forma correta ainda", value: 4 },
+    ]
+  },
+  {
+    id: 30,
+    category: "Como você expressa",
+    text: "Para você, criar algo e não compartilhar é:",
+    dimension: "expressao",
+    options: [
+      { text: "Normal — crio para mim mesmo", value: 1 },
+      { text: "Ok, mas prefiro que alguém veja", value: 2 },
+      { text: "Parece incompleto — criação pede audiência", value: 3 },
+      { text: "Como guardar uma conversa que nunca aconteceu", value: 4 },
+    ]
+  },
+
+  // ── RESILIÊNCIA ───────────────────────────────────────────────
+  {
+    id: 31,
+    category: "Como você lida com adversidade",
+    text: "Quando um projeto que você estava construindo falha:",
+    dimension: "resiliencia",
+    options: [
+      { text: "Fico abalado por bastante tempo", value: 1 },
+      { text: "Fico mal, mas me recupero em alguns dias", value: 2 },
+      { text: "A dor é real mas processo rápido — o que posso aprender?", value: 3 },
+      { text: "A dor existe mas minha identidade não estava no projeto, estava no processo", value: 4 },
+    ]
+  },
+  {
+    id: 32,
+    category: "Como você lida com adversidade",
+    text: "Quando algo sai completamente diferente do planejado:",
+    dimension: "resiliencia",
+    options: [
+      { text: "Me desestabilizo com facilidade", value: 1 },
+      { text: "Me adapto mas com esforço", value: 2 },
+      { text: "Ativei o modo de solução de problemas antes mesmo de sentir o impacto", value: 3 },
+      { text: "O caos às vezes parece revelador — fica claro o que era frágil", value: 4 },
+    ]
+  },
+  {
+    id: 33,
+    category: "Como você lida com adversidade",
+    text: "Diante de período longo sem resultados visíveis:",
+    dimension: "resiliencia",
+    options: [
+      { text: "Começo a questionar se vale a pena", value: 1 },
+      { text: "Persevero mas fico desgastado", value: 2 },
+      { text: "Confio no processo — resultados têm atraso natural", value: 3 },
+      { text: "Uso o período como tempo de construção invisível", value: 4 },
+    ]
+  },
+  {
+    id: 34,
+    category: "Como você lida com adversidade",
+    text: "Em relação a críticas ao seu trabalho ou ideias:",
+    dimension: "resiliencia",
+    options: [
+      { text: "Me afeta bastante — leva tempo para superar", value: 1 },
+      { text: "Me incomoda mas avalio se faz sentido", value: 2 },
+      { text: "Separo o que é útil do que é ruído", value: 3 },
+      { text: "Crítica boa me excita — é dado que eu não tinha", value: 4 },
+    ]
+  },
+  {
+    id: 35,
+    category: "Como você lida com adversidade",
+    text: "A sua capacidade de continuar fazendo o que é importante em dias ruins é:",
+    dimension: "resiliencia",
+    options: [
+      { text: "Fraca — dias ruins me travam", value: 1 },
+      { text: "Razoável — consigo fazer o mínimo", value: 2 },
+      { text: "Sólida — aprendi a separar estado de ação", value: 3 },
+      { text: "O dia ruim virou hábito de fazer menos, mas nunca zero", value: 4 },
+    ]
+  },
+
+  // ── VISÃO DE FUTURO ───────────────────────────────────────────
+  {
+    id: 36,
+    category: "Como você pensa o futuro",
+    text: "Quando você imagina sua vida daqui a 10 anos:",
+    dimension: "visao",
+    options: [
+      { text: "É difícil imaginar — vivo mais o presente", value: 1 },
+      { text: "Tenho algumas metas gerais", value: 2 },
+      { text: "Tenho uma visão relativamente clara do que quero construir", value: 3 },
+      { text: "Já planejei em décadas — sei que tipo de pessoa quero ser, não só o que quero ter", value: 4 },
+    ]
+  },
+  {
+    id: 37,
+    category: "Como você pensa o futuro",
+    text: "Em relação a sacrificar algo bom agora por algo melhor no futuro:",
+    dimension: "visao",
+    options: [
+      { text: "Difícil — o presente é concreto, o futuro é incerto", value: 1 },
+      { text: "Faço isso às vezes quando a recompensa futura é óbvia", value: 2 },
+      { text: "Com frequência — o futuro é tão real para mim quanto o presente", value: 3 },
+      { text: "O eu de 10 anos é uma pessoa real para mim — não abro mão dela facilmente", value: 4 },
+    ]
+  },
+  {
+    id: 38,
+    category: "Como você pensa o futuro",
+    text: "Você tende a ver suas ações atuais como:",
+    dimension: "visao",
+    options: [
+      { text: "O que fazem sentido agora", value: 1 },
+      { text: "Parte de um plano de médio prazo", value: 2 },
+      { text: "Tijolos de algo que está construindo", value: 3 },
+      { text: "Investimentos com juros compostos em uma identidade futura", value: 4 },
+    ]
+  },
+  {
+    id: 39,
+    category: "Como você pensa o futuro",
+    text: "Quando você para tudo e pensa no que realmente quer:",
+    dimension: "visao",
+    options: [
+      { text: "A resposta muda bastante dependendo do dia", value: 1 },
+      { text: "Tenho algumas certezas e muitas dúvidas", value: 2 },
+      { text: "Tenho um fio condutor claro mesmo com incertezas", value: 3 },
+      { text: "A direção é clara — os caminhos é que mudam", value: 4 },
+    ]
+  },
+  {
+    id: 40,
+    category: "Como você pensa o futuro",
+    text: "Sua relação com o tédio é:",
+    dimension: "visao",
+    options: [
+      { text: "Evito com entretenimento", value: 1 },
+      { text: "Tolero mas prefiro estar ocupado", value: 2 },
+      { text: "Uso como sinal — quando entedio é porque preciso mudar de nível", value: 3 },
+      { text: "O tédio é meu GPS — aparece quando o projeto atual ficou pequeno", value: 4 },
+    ]
+  },
+];
+</script>
+<script>// ── ENGINE DO PSYCHOTRACE ──────────────────────────────────────────
+
+const state = {
+  current: 0,
+  answers: {},
+  scores: {},
+};
+
+function startTest() {
+  state.current = 0;
+  state.answers = {};
+  showScreen('screen-test');
+  document.getElementById('q-total').textContent = QUESTIONS.length;
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[state.current];
+  const pct = ((state.current) / QUESTIONS.length) * 100;
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-current').textContent = state.current + 1;
+  document.getElementById('q-category').textContent = q.category;
+  document.getElementById('q-text').textContent = q.text;
+
+  const saved = state.answers[q.id];
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-option' + (saved === opt.value ? ' selected' : '');
+    div.textContent = opt.text;
+    div.onclick = () => selectOption(q.id, opt.value, div);
+    opts.appendChild(div);
+  });
+
+  document.getElementById('btn-prev').style.visibility = state.current === 0 ? 'hidden' : 'visible';
+  const isLast = state.current === QUESTIONS.length - 1;
+  const btn = document.getElementById('btn-next');
+  btn.textContent = isLast ? 'Ver diagnóstico →' : 'Próxima →';
+}
+
+function selectOption(qId, value, el) {
+  document.querySelectorAll('.q-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.answers[qId] = value;
+}
+
+function nextQuestion() {
+  const q = QUESTIONS[state.current];
+  if (!state.answers[q.id]) {
+    // highlight que precisa responder
+    document.querySelectorAll('.q-option').forEach(o => {
+      o.style.borderColor = '#f87171';
+      setTimeout(() => o.style.borderColor = '', 600);
+    });
+    return;
+  }
+
+  if (state.current === QUESTIONS.length - 1) {
+    computeResults();
+    return;
+  }
+
+  state.current++;
+  renderQuestion();
+}
+
+function prevQuestion() {
+  if (state.current > 0) {
+    state.current--;
+    renderQuestion();
+  }
+}
+
+function restartTest() {
+  state.current = 0;
+  state.answers = {};
+  state.scores = {};
+  showScreen('screen-home');
+}
+
+// ── CÁLCULO ────────────────────────────────────────────────────────
+function computeResults() {
+  const raw = {};
+  Object.keys(DIMENSIONS).forEach(d => raw[d] = []);
+
+  QUESTIONS.forEach(q => {
+    const answer = state.answers[q.id] || 1;
+    raw[q.dimension].push(answer);
+  });
+
+  // Média de cada dimensão normalizada para 0-100
+  Object.keys(raw).forEach(d => {
+    const vals = raw[d];
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    state.scores[d] = Math.round(((avg - 1) / 3) * 100);
+  });
+
+  renderResults();
+}
+
+// ── RENDERIZAÇÃO DO RESULTADO ──────────────────────────────────────
+function renderResults() {
+  showScreen('screen-result');
+
+  const s = state.scores;
+  const top = Object.entries(s).sort((a, b) => b[1] - a[1]);
+  const topDim = top[0][0];
+  const def = DIMENSIONS[topDim];
+
+  // Título e sumário
+  const profiles = buildProfile(s);
+  document.getElementById('result-title').textContent = profiles.title;
+  document.getElementById('result-summary').textContent = profiles.summary;
+
+  // Radar chart
+  drawRadar();
+
+  // Cards de dimensões
+  const grid = document.getElementById('result-dimensions');
+  grid.innerHTML = '';
+  top.forEach(([dim, score]) => {
+    const d = DIMENSIONS[dim];
+    const card = document.createElement('div');
+    card.className = 'dimension-card';
+    card.innerHTML = `
+      <div class="dim-header">
+        <span class="dim-name">${d.icon} ${d.label}</span>
+        <span class="dim-score" style="color:${d.color}">${score}</span>
+      </div>
+      <div class="dim-label">${getDimLabel(dim, score)}</div>
+      <div class="dim-bar">
+        <div class="dim-bar-fill" style="width:${score}%;background:${d.color}"></div>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  // Insights
+  const insights = document.getElementById('result-insights');
+  insights.innerHTML = `<div class="block-title">Forças baseadas nos seus traços</div>
+    ${profiles.insights.map(i => `
+      <div class="insight-item">
+        <span class="insight-icon">✦</span>
+        <div class="insight-text">${i}</div>
+      </div>`).join('')}`;
+
+  // Pontos cegos
+  const blind = document.getElementById('result-blindspots');
+  blind.innerHTML = `<div class="block-title">Pontos cegos prováveis</div>
+    ${profiles.blindspots.map(b => `
+      <div class="blindspot-item">
+        <span class="insight-icon">◈</span>
+        <div class="blindspot-text">${b}</div>
+      </div>`).join('')}`;
+
+  // Padrões
+  const patterns = document.getElementById('result-patterns');
+  patterns.innerHTML = `<div class="block-title">Padrões comportamentais</div>
+    ${profiles.patterns.map(p => `
+      <div class="pattern-item">
+        <span class="insight-icon">→</span>
+        <div class="pattern-text">${p}</div>
+      </div>`).join('')}`;
+}
+
+function getDimLabel(dim, score) {
+  const labels = {
+    abertura:       score > 70 ? "Processador Expansivo" : score > 40 ? "Equilibrado" : "Processador Focal",
+    profundidade:   score > 70 ? "Mergulhador Profundo" : score > 40 ? "Explorador Seletivo" : "Pragmático",
+    autonomia:      score > 70 ? "Autodirecionado" : score > 40 ? "Adaptativo" : "Estrutura-Dependente",
+    intensidade:    score > 70 ? "Alto Gradiente" : score > 40 ? "Modulado" : "Estável",
+    sistematizacao: score > 70 ? "Arquiteto de Sistemas" : score > 40 ? "Organizador Adaptativo" : "Improvisador",
+    expressao:      score > 70 ? "Transmissor Compulsivo" : score > 40 ? "Comunicador Seletivo" : "Reservado",
+    resiliencia:    score > 70 ? "Antifrágil" : score > 40 ? "Resiliente" : "Sensível",
+    visao:          score > 70 ? "Pensador de Décadas" : score > 40 ? "Estratégico" : "Presente-Centrado",
+  };
+  return labels[dim] || "—";
+}
+
+// ── PERFIS COMPOSTOS ───────────────────────────────────────────────
+function buildProfile(s) {
+  const hi = Object.entries(s).filter(([, v]) => v > 65).map(([k]) => k);
+  const lo = Object.entries(s).filter(([, v]) => v < 35).map(([k]) => k);
+
+  // Perfil baseado no padrão dominante
+  const hasAll = (dims) => dims.every(d => hi.includes(d));
+  const hasAny = (dims) => dims.some(d => hi.includes(d));
+
+  if (hasAll(['abertura','profundidade','visao','autonomia'])) return perfilPolimata(s);
+  if (hasAll(['expressao','intensidade','abertura'])) return perfilCriadorSistemico(s);
+  if (hasAll(['sistematizacao','visao','autonomia'])) return perfilArquiteto(s);
+  if (hasAll(['resiliencia','sistematizacao','visao'])) return perfilConstrutor(s);
+  if (hasAll(['intensidade','expressao','profundidade'])) return perfilIntelectualCriativo(s);
+  if (hasAll(['autonomia','profundidade','sistematizacao'])) return perfilPensadorIndependente(s);
+  return perfilGenerico(s);
+}
+
+function perfilPolimata(s) {
+  return {
+    title: "O Polímata em Formação",
+    summary: "Você processa o mundo por múltiplas lentes simultaneamente e naturalmente integra conhecimento de domínios diferentes. Sua mente não separa disciplinas — ela as usa como ingredientes para uma visão maior. Isso é raro e tem nome científico: polimatia.",
+    insights: [
+      "<strong>Síntese cross-domínio:</strong> sua maior força não está em nenhuma área específica — está na capacidade de conectar padrões entre áreas. Isso é o que produz inovação real.",
+      "<strong>Aprendizado exponencial:</strong> cada nova disciplina que você aprende aumenta a velocidade de aprender a próxima porque os padrões se transferem.",
+      "<strong>Visão sistêmica:</strong> você naturalmente vê o que outros não veem porque processa em múltiplas camadas ao mesmo tempo.",
+    ],
+    blindspots: [
+      "<strong>Dispersão percebida por outros:</strong> sua amplitude pode parecer falta de foco para quem não entende o padrão subjacente. Você precisa aprender a comunicar sua coerência interna.",
+      "<strong>Intolerância com o raso:</strong> você pode afastar pessoas valiosas por frustração com quem pensa em uma dimensão só — mas essas pessoas têm forças que você não tem.",
+      "<strong>Dificuldade de parar:</strong> a profundidade ilimitada de qualquer assunto pode ser uma armadilha — você precisa de critérios externos de 'suficientemente bom'.",
+    ],
+    patterns: [
+      "<strong>Em aprendizado:</strong> você precisa entender o sistema antes dos detalhes. Tutorial passo-a-passo sem contexto é torturante.",
+      "<strong>Em criação:</strong> seus melhores trabalhos emergem da interseção de pelo menos duas áreas que os outros não conectariam.",
+      "<strong>Em relacionamentos:</strong> você vai fundo rápido. Conversas rasas são desgastantes. Você precisa de pessoas que pensem em sistemas.",
+    ]
+  };
+}
+
+function perfilCriadorSistemico(s) {
+  return {
+    title: "O Criador com Sistema Interno",
+    summary: "Sua criatividade não é espontânea no sentido caótico — ela tem arquitetura. Você cria com intensidade mas dentro de uma estrutura que você mesmo construiu. Isso é o que separa artistas com obra consistente dos que dependem de 'inspiração'.",
+    insights: [
+      "<strong>Criatividade estruturada:</strong> você produz mais e melhor quando cria sistemas de criação, não quando espera estar inspirado.",
+      "<strong>Alta intensidade como ativo:</strong> seus estados de hiperfoco são janelas de produção extraordinária. Aprender a identificá-los e usá-los muda o jogo.",
+      "<strong>Expressão como necessidade real:</strong> não criar é para você o que não respirar é para outros. Honre isso como dado biológico, não como luxo.",
+    ],
+    blindspots: [
+      "<strong>Perfeccionismo como paralisador:</strong> seu alto padrão expressivo pode fazer você não publicar coisas boas esperando as perfeitas.",
+      "<strong>Dependência do estado certo:</strong> se você só cria bem em alta intensidade, vai produzir de forma inconsistente. Desenvolver modo de produção 'dia normal' é essencial.",
+    ],
+    patterns: [
+      "<strong>Em criação:</strong> você funciona melhor com total autonomia de processo — qualquer microgerenciamento externo quebra o fluxo.",
+      "<strong>Em relacionamentos:</strong> você precisa de pessoas que entendam que você vai 'sumir' quando está criando. Isso não é rejeição — é modo de trabalho.",
+    ]
+  };
+}
+
+function perfilArquiteto(s) {
+  return {
+    title: "O Arquiteto de Sistemas",
+    summary: "Você não apenas usa sistemas — você os constrói. Sua mente naturalmente mapeia estruturas, encontra princípios por trás de comportamentos e cria modelos que funcionam além do contexto original. Isso é pensamento de design de alto nível.",
+    insights: [
+      "<strong>Vantagem estrutural:</strong> você resolve problemas no nível do princípio, não do sintoma. Isso é mais lento no início mas produz soluções que não voltam a quebrar.",
+      "<strong>Autodireção pura:</strong> você não precisa de estrutura externa para funcionar — você a cria. Em ambientes sem estrutura, você floresce. Em ambientes rigidamente estruturados, você sufoca.",
+    ],
+    blindspots: [
+      "<strong>Excesso de planejamento:</strong> às vezes a melhor ação é tentar antes de mapear todo o sistema.",
+      "<strong>Dificuldade com o caótico e humano:</strong> pessoas não são sistemas e às vezes não se comportam segundo princípios. Isso pode frustrar profundamente.",
+    ],
+    patterns: [
+      "<strong>Em aprendizado:</strong> você precisa do mapa antes do território. Sem visão geral, qualquer detalhe parece solto.",
+      "<strong>Em projetos:</strong> você é mais valioso na fase de design que na de execução repetitiva.",
+    ]
+  };
+}
+
+function perfilConstrutor(s) {
+  return {
+    title: "O Construtor Resiliente",
+    summary: "Você constrói devagar, consistentemente, e não para quando outros parariam. Sua resiliência não é otimismo — é a combinação de visão de longo prazo com sistema que sobrevive aos dias ruins.",
+    insights: [
+      "<strong>Juros compostos aplicados à vida:</strong> sua maior força é a consistência. O que você constrói ao longo de anos supera em qualidade o que outros fazem em surtos.",
+      "<strong>Adaptação inteligente:</strong> você não persevera cegamente — ajusta o caminho mantendo a direção.",
+    ],
+    blindspots: [
+      "<strong>Velocidade percebida:</strong> seu ritmo pode parecer lento para você mesmo. Lembre-se que consistência de 5 anos supera intensidade de 5 semanas.",
+      "<strong>Reconhecimento tardio:</strong> seu trabalho se revela com atraso. Aprenda a celebrar marcos de processo, não só de resultado.",
+    ],
+    patterns: [
+      "<strong>Em adversidade:</strong> você funciona melhor que a maioria em crises longas. Em choques súbitos, leva mais tempo para reorientar.",
+    ]
+  };
+}
+
+function perfilIntelectualCriativo(s) {
+  return {
+    title: "O Intelectual Criativo",
+    summary: "Você vive no espaço onde pensamento profundo e expressão criativa se cruzam. Sua intensidade é o combustível. Sua profundidade é o motor. Sua expressão é o que torna tudo isso visível para o mundo.",
+    insights: [
+      "<strong>O que você pensa tem beleza:</strong> sua capacidade de tornar ideias complexas visíveis através de formas criativas é extremamente rara.",
+      "<strong>Intensidade como qualidade:</strong> o que você sente com mais força do que os outros é dado sobre o que importa de verdade para você. Use como bússola.",
+    ],
+    blindspots: [
+      "<strong>O mundo interior pode ser sufocante:</strong> quando a intensidade é muito alta sem saída expressiva, vira ansiedade. Mantenha os canais de expressão abertos.",
+    ],
+    patterns: [
+      "<strong>Em aprendizado:</strong> você aprende melhor através de experiências que emocionam do que através de materiais neutros.",
+      "<strong>Em relações:</strong> você precisa de profundidade real. Vínculos rasos são desgastantes mais do que energizantes.",
+    ]
+  };
+}
+
+function perfilPensadorIndependente(s) {
+  return {
+    title: "O Pensador Independente",
+    summary: "Você desenvolveu um sistema cognitivo que não depende de validação externa para funcionar. Você pensa por conta própria, cria seus métodos e prefere estar certo a estar de acordo.",
+    insights: [
+      "<strong>Julgamento autônomo:</strong> você questiona premissas que outros aceitam. Isso é a origem de descobertas reais.",
+      "<strong>Autodidaxia eficiente:</strong> você aprende mais sozinho do que em estruturas que limitam sua velocidade e direção.",
+    ],
+    blindspots: [
+      "<strong>Filtro excessivo de input externo:</strong> sua autonomia pode fazer você descartar feedback valioso por parecer 'restrição externa'.",
+      "<strong>Dificuldade em trabalhos colaborativos com estrutura rígida:</strong> ambientes burocráticos vão contra sua natureza profunda.",
+    ],
+    patterns: [
+      "<strong>Em sistemas:</strong> você cria os melhores quando não tem modelo a seguir.",
+    ]
+  };
+}
+
+function perfilGenerico(s) {
+  const top = Object.entries(s).sort((a,b) => b[1]-a[1])[0];
+  const d = DIMENSIONS[top[0]];
+  return {
+    title: `Perfil com dominância em ${d.label}`,
+    summary: `Seu padrão cognitivo tem como dimensão mais ativa a ${d.label}. Isso molda como você aprende, cria e se relaciona de formas específicas. Continue explorando seus outros resultados para entender o perfil completo.`,
+    insights: [
+      `<strong>${d.icon} ${d.label} elevada:</strong> essa é sua dimensão de maior força. Use-a como ponto de entrada para qualquer projeto.`,
+      "<strong>Potencial de crescimento:</strong> as dimensões com menor pontuação não são fraquezas — são áreas não desenvolvidas que podem se tornar ativos únicos.",
+    ],
+    blindspots: [
+      "<strong>Desequilíbrio dimensional:</strong> quando uma dimensão domina muito, as outras podem ser negligenciadas. Observe onde você evita investir.",
+    ],
+    patterns: [
+      "<strong>Padrão de ativação:</strong> você tende a engajar com mais intensidade quando sua dimensão dominante é ativada.",
+    ]
+  };
+}
+
+// ── RADAR CHART CANVAS ─────────────────────────────────────────────
+function drawRadar() {
+  const canvas = document.getElementById('radar-chart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2;
+  const R = Math.min(W, H) * 0.38;
+  const dims = Object.keys(DIMENSIONS);
+  const N = dims.length;
+  const angles = dims.map((_, i) => (i / N) * Math.PI * 2 - Math.PI / 2);
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid circles
+  [0.25, 0.5, 0.75, 1].forEach(t => {
+    ctx.beginPath();
+    angles.forEach((a, i) => {
+      const x = cx + Math.cos(a) * R * t;
+      const y = cy + Math.sin(a) * R * t;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // Axis lines
+  angles.forEach(a => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // Data polygon
+  ctx.beginPath();
+  dims.forEach((dim, i) => {
+    const t = (state.scores[dim] || 0) / 100;
+    const x = cx + Math.cos(angles[i]) * R * t;
+    const y = cy + Math.sin(angles[i]) * R * t;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(124,106,247,0.18)';
+  ctx.fill();
+  ctx.strokeStyle = '#7c6af7';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Dots
+  dims.forEach((dim, i) => {
+    const t = (state.scores[dim] || 0) / 100;
+    const x = cx + Math.cos(angles[i]) * R * t;
+    const y = cy + Math.sin(angles[i]) * R * t;
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = DIMENSIONS[dim].color;
+    ctx.fill();
+  });
+
+  // Labels
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  dims.forEach((dim, i) => {
+    const offset = 22;
+    const x = cx + Math.cos(angles[i]) * (R + offset);
+    const y = cy + Math.sin(angles[i]) * (R + offset);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillText(DIMENSIONS[dim].icon, x, y);
+  });
+}
+</script>
+</body>
+</html>
